@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Brasa & Tierra | Restaurante Peruano{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+  <script>
+    if (localStorage.getItem("restaurantTheme") === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+  </script>
+</head>
+<body class="min-h-screen flex flex-col bg-cream dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-b border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-18 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Hamburger button visible ONLY on mobile/tablet (< 1024px) -->
+        <button id="openSidebarBtn" type="button" aria-label="Menu" class="lg:hidden h-10 w-10 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-900 dark:text-white flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <a href="{{ url_for('main.home') }}" class="flex items-center gap-2.5 font-extrabold text-xl text-red-900 dark:text-amber-400">
+          <span class="w-9 h-9 rounded-xl bg-red-800 text-amber-300 flex items-center justify-center text-sm font-extrabold">BT</span>
+          <span>Brasa & Tierra</span>
+        </a>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-6 text-base font-semibold text-stone-800 dark:text-stone-100">
+        <a href="{{ url_for('main.home') }}" data-i18n="nav_home" class="hover:text-red-800 dark:hover:text-amber-400">Inicio</a>
+        <a href="{{ url_for('main.about') }}" data-i18n="nav_about" class="hover:text-red-800 dark:hover:text-amber-400">Misión y Visión</a>
+        <a href="{{ url_for('dishes.index') }}" data-i18n="nav_menu" class="hover:text-red-800 dark:hover:text-amber-400">Carta</a>
+        <a href="{{ url_for('main.schedule') }}" data-i18n="nav_schedule" class="hover:text-red-800 dark:hover:text-amber-400">Calendario de Platos</a>
+        <a href="{{ url_for('dishes.order_request') }}" data-i18n="nav_order" class="hover:text-red-800 dark:hover:text-amber-400">Pedir Plato</a>
+        <a href="{{ url_for('contact.form') }}" data-i18n="nav_contact" class="hover:text-red-800 dark:hover:text-amber-400">Contáctanos</a>
+      </nav>
+
+      <!-- Aligned Controls: Translator ES/EN & Dark Mode -->
+      <div class="flex items-center gap-2.5">
+        <button id="langToggleBtn" type="button" class="h-10 px-3.5 rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-bold text-stone-900 dark:text-white hover:bg-amber-50 dark:hover:bg-stone-800 inline-flex items-center justify-center gap-1.5" title="Cambiar Idioma / Switch Language">
+          <span>🌐</span>
+          <span id="currentLangLabel">EN</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" class="h-10 px-3.5 rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-bold text-stone-900 dark:text-white hover:bg-amber-50 dark:hover:bg-stone-800 inline-flex items-center justify-center gap-1.5" title="Modo Nocturno / Dark Mode">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel" class="text-xs font-bold">Oscuro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Drawer -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 z-40 hidden"></div>
+  <aside id="mobileSidebar" class="fixed top-0 left-0 w-72 h-full bg-white dark:bg-stone-900 border-r border-stone-200 dark:border-stone-800 z-50 -translate-x-full transition-transform p-6 flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between pb-4 border-b border-stone-200 dark:border-stone-800">
+        <span class="font-extrabold text-lg text-red-900 dark:text-amber-400">Brasa & Tierra</span>
+        <button id="closeSidebarBtn" type="button" class="p-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-200 font-bold">✕</button>
+      </div>
+      <nav class="mt-6 flex flex-col space-y-2 text-base font-semibold text-stone-800 dark:text-stone-100">
+        <a href="{{ url_for('main.home') }}" data-i18n="nav_home" class="px-3.5 py-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-stone-800">Inicio</a>
+        <a href="{{ url_for('main.about') }}" data-i18n="nav_about" class="px-3.5 py-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-stone-800">Misión y Visión</a>
+        <a href="{{ url_for('dishes.index') }}" data-i18n="nav_menu" class="px-3.5 py-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-stone-800">Carta</a>
+        <a href="{{ url_for('main.schedule') }}" data-i18n="nav_schedule" class="px-3.5 py-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-stone-800">Calendario de Platos</a>
+        <a href="{{ url_for('dishes.order_request') }}" data-i18n="nav_order" class="px-3.5 py-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-stone-800">Pedir Plato</a>
+        <a href="{{ url_for('contact.form') }}" data-i18n="nav_contact" class="px-3.5 py-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-stone-800">Contáctanos</a>
+      </nav>
+    </div>
+    <div class="p-4 rounded-2xl bg-amber-50 dark:bg-stone-800 border border-amber-400 text-sm">
+      <p class="font-bold text-stone-900 dark:text-amber-300">Horario de Salón</p>
+      <p class="mt-1 text-stone-700 dark:text-stone-200">Lunes a Domingo: 12:30 p.m. - 11:00 p.m.</p>
+    </div>
+  </aside>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-5xl mx-auto w-full px-4 mt-4 space-y-2">
+        {% for category, message in messages %}
+          <div data-flash-alert class="flex items-center justify-between px-5 py-3.5 rounded-xl border text-base font-semibold {% if category == 'error' %}bg-red-100 border-red-700 text-red-900{% else %}bg-emerald-100 border-emerald-300 text-emerald-900{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" data-dismiss-flash class="font-bold px-2 hover:opacity-75">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Floating Restaurant Chatbot -->
+  <div class="fixed bottom-5 right-5 z-40">
+    <div id="chatbotWindow" class="hidden mb-3 w-80 sm:w-96 rounded-2xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 bg-red-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>🍽️</span>
+          <span data-i18n="chat_title" class="font-bold text-base">Asistente Brasa & Tierra</span>
+        </div>
+        <button id="chatbotCloseBtn" type="button" class="text-white hover:text-amber-300 font-bold text-base">✕</button>
+      </div>
+      <div id="chatbotMessages" class="p-4 max-h-72 overflow-y-auto space-y-3 bg-stone-50 dark:bg-stone-950">
+        <div class="flex justify-start">
+          <div data-i18n="chat_welcome" class="px-4 py-2.5 rounded-2xl bg-stone-200 dark:bg-stone-800 text-stone-950 dark:text-white text-sm leading-relaxed max-w-[85%]">
+            ¡Bienvenido a Brasa & Tierra! Pregúntame sobre nuestros platos (Lomo Saltado, Ceviche, Arroz con Pato, Suspiro), horarios, maridajes o pedidos.
+          </div>
+        </div>
+      </div>
+      <form id="chatbotForm" class="p-3 border-t border-stone-200 dark:border-stone-800 flex gap-2 bg-white dark:bg-stone-900">
+        <input id="chatbotInput" type="text" data-i18n-placeholder="chat_placeholder" placeholder="Escribe tu pregunta sobre la carta..." class="form-input text-sm py-2">
+        <button type="submit" class="btn-primary px-4 py-2 text-sm">➤</button>
+      </form>
+    </div>
+
+    <div class="flex justify-end">
+      <button id="chatbotToggleBtn" type="button" class="w-14 h-14 rounded-full bg-red-800 hover:bg-red-900 text-white shadow-lg flex items-center justify-center text-2xl transition" title="Asistente Virtual">
+        💬
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-14 bg-stone-900 text-stone-200 border-t border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-base">
+      <div>
+        <div class="flex items-center gap-2.5 text-white font-extrabold text-xl">
+          <span class="w-9 h-9 rounded-xl bg-amber-400 text-stone-950 flex items-center justify-center text-sm font-extrabold">BT</span>
+          <span>Brasa & Tierra</span>
+        </div>
+        <p data-i18n="footer_desc" class="mt-3 text-stone-300 leading-relaxed">
+          Restaurante de cocina peruana contemporánea, brasas artesanales y hospitalidad con identidad.
+        </p>
+      </div>
+
+      <div>
+        <h3 data-i18n="footer_links" class="text-amber-400 font-bold uppercase tracking-wider text-sm mb-3">Secciones</h3>
+        <ul class="space-y-2.5 text-stone-200">
+          <li><a href="{{ url_for('main.about') }}" data-i18n="nav_about" class="hover:text-amber-300">Misión y Visión</a></li>
+          <li><a href="{{ url_for('dishes.index') }}" data-i18n="nav_menu" class="hover:text-amber-300">Carta</a></li>
+          <li><a href="{{ url_for('main.schedule') }}" data-i18n="nav_schedule" class="hover:text-amber-300">Calendario de Platos</a></li>
+          <li><a href="{{ url_for('dishes.order_request') }}" data-i18n="nav_order" class="hover:text-amber-300">Pedir Plato</a></li>
+          <li><a href="{{ url_for('contact.form') }}" data-i18n="nav_contact" class="hover:text-amber-300">Contáctanos</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 data-i18n="footer_contact_info" class="text-amber-400 font-bold uppercase tracking-wider text-sm mb-3">Ubicación y Horarios</h3>
+        <p class="text-stone-200">Av. Gastronómica 450, Miraflores</p>
+        <p class="text-stone-200 mt-1.5">reservas@brasaytierra.com</p>
+        <p class="text-stone-200 mt-1.5">+51 987 321 654</p>
+      </div>
+    </div>
+    <div class="border-t border-stone-800 py-4 text-center text-sm text-stone-300">
+      © 2026 Brasa & Tierra. <span data-i18n="footer_rights">Todos los derechos reservados.</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

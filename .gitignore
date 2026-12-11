@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+instance/
+*.db
+node_modules/
+package.json
+package-lock.json

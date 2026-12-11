@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% block title %}Brasa & Tierra | Pedir Plato{% endblock %}
+
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 py-12">
+  <div class="menu-card p-8 md:p-10">
+    <div class="border-b border-stone-200 dark:border-stone-800 pb-6">
+      <span class="px-3.5 py-1 rounded-full bg-amber-400 text-stone-950 text-xs font-extrabold uppercase">Delivery & Catering</span>
+      <h1 data-i18n="order_title" class="mt-3 text-3xl font-extrabold text-stone-950 dark:text-white">
+        Solicitud de Pedido / Catering
+      </h1>
+      <p data-i18n="order_sub" class="mt-2 text-base text-stone-700 dark:text-stone-200">
+        Selecciona tu plato favorito, indica la cantidad de porciones y programa tu entrega o recojo (Horario: 12:00 p. m. - 10:00 p. m.).
+      </p>
+    </div>
+
+    <form id="orderForm" method="POST" action="{{ url_for('dishes.order_request') }}" class="mt-8 space-y-6" novalidate>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label data-i18n="label_customer" for="customer_name" class="block text-base font-bold text-stone-900 dark:text-white mb-2">
+            Nombre Completo del Cliente *
+          </label>
+          <input
+            id="customer_name"
+            name="customer_name"
+            type="text"
+            required
+            value="{{ form_data.get('customer_name', '') if form_data else '' }}"
+            class="form-input"
+            placeholder="Ej. Sofía Ramírez"
+          >
+          <p class="text-xs text-stone-500 mt-1">Nombre y apellido completos (solo letras, sin espacios al inicio).</p>
+        </div>
+
+        <div>
+          <label data-i18n="label_phone" for="phone" class="block text-base font-bold text-stone-900 dark:text-white mb-2">
+            Teléfono / WhatsApp (Perú) *
+          </label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputmode="numeric"
+            maxlength="9"
+            pattern="^9\d{8}$"
+            required
+            value="{{ form_data.get('phone', '') if form_data else '' }}"
+            class="form-input"
+            placeholder="987654321"
+          >
+          <p class="text-xs text-stone-500 mt-1">Solo 9 dígitos numéricos empezando con 9.</p>
+        </div>
+      </div>
+
+      <div>
+        <label data-i18n="label_email" for="email" class="block text-base font-bold text-stone-900 dark:text-white mb-2">
+          Correo Electrónico (@gmail.com) *
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          value="{{ form_data.get('email', '') if form_data else '' }}"
+          class="form-input"
+          placeholder="cliente@gmail.com"
+        >
+        <p class="text-xs text-stone-500 mt-1">Solo se aceptan cuentas terminadas en @gmail.com.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label data-i18n="label_select_dish" for="dish_slug" class="block text-base font-bold text-stone-900 dark:text-white mb-2">
+            Plato de la Carta *
+          </label>
+          <select id="dish_slug" name="dish_slug" required class="form-input">
+            <option value="">-- Seleccionar Plato --</option>
+            {% for item in dishes %}
+              <option
+                value="{{ item.slug }}"
+                data-days="{{ item.available_days | join(',') }}"
+                {% if item.slug == selected_slug %}selected{% endif %}
+              >
+                {{ item.name_es }} ({{ item.price }})
+              </option>
+            {% endfor %}
+          </select>
+          <p id="dishDaysHint" class="text-xs text-amber-700 dark:text-amber-400 font-semibold mt-1"></p>
+        </div>
+
+        <div>
+          <label data-i18n="label_portions" for="portions" class="block text-base font-bold text-stone-900 dark:text-white mb-2">
+            Cantidad de Porciones *
+          </label>
+          <input
+            id="portions"
+            name="portions"
+            type="number"
+            min="1"
+            max="20"
+            required
+            value="{{ form_data.get('portions', '') if form_data else '' }}"
+            class="form-input"
+            placeholder="Ej. 2 (Máx. 20)"
+          >
+          <p class="text-xs text-stone-500 mt-1">Entre 1 y 20 porciones por pedido.</p>
+        </div>
+
+        <div>
+          <label data-i18n="label_delivery_date" for="delivery_date" class="block text-base font-bold text-stone-900 dark:text-white mb-2">
+            Fecha y Hora de Entrega *
+          </label>
+          <input
+            id="delivery_date"
+            name="delivery_date"
+            type="datetime-local"
+            required
+            value="{{ form_data.get('delivery_date', '') if form_data else '' }}"
+            class="form-input"
+          >
+          <p class="text-xs text-stone-500 mt-1">Desde hoy en adelante (12:00 - 22:00).</p>
+        </div>
+      </div>
+
+      <div>
+        <label data-i18n="label_notes" for="notes" class="block text-base font-bold text-stone-900 dark:text-white mb-2">
+          Indicaciones de Término, Guarnición o Dirección *
+        </label>
+        <textarea
+          id="notes"
+          name="notes"
+          rows="4"
+          minlength="10"
+          required
+          class="form-input"
+          placeholder="Término de cocción, nivel de ají, dirección de entrega o si es recojo en salón (mínimo 10 caracteres)..."
+        >{{ form_data.get('notes', '') if form_data else '' }}</textarea>
+        <p class="text-xs text-stone-500 mt-1">Mínimo 10 caracteres. No se permiten espacios al inicio.</p>
+      </div>
+
+      <div id="clientErrorBox" class="hidden p-4 rounded-xl bg-red-100 border border-red-400 text-red-800 text-sm font-semibold"></div>
+
+      <div class="flex justify-end">
+        <button type="submit" data-i18n="btn_send_order" class="btn-primary px-8 py-3.5 text-base">
+          Confirmar Solicitud de Pedido
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("orderForm");
+  const nameInput = document.getElementById("customer_name");
+  const phoneInput = document.getElementById("phone");
+  const emailInput = document.getElementById("email");
+  const dishSelect = document.getElementById("dish_slug");
+  const portionsInput = document.getElementById("portions");
+  const dateInput = document.getElementById("delivery_date");
+  const notesInput = document.getElementById("notes");
+  const hintEl = document.getElementById("dishDaysHint");
+  const errorBox = document.getElementById("clientErrorBox");
+
+  const dayLabels = { 1: "Lun", 2: "Mar", 3: "Mié", 4: "Jue", 5: "Vie", 6: "Sáb", 7: "Dom" };
+
+  // Establecer fecha mínima (ahora) en el selector datetime-local
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  dateInput.min = now.toISOString().slice(0, 16);
+
+  // Bloquear espacios al inicio y caracteres inválidos en Nombre
+  nameInput.addEventListener("input", function () {
+    this.value = this.value.replace(/^\s+/, "").replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]/g, "");
+  });
+
+  // Bloquear letras y limitar estrictamente a 9 dígitos en Teléfono
+  phoneInput.addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, "").slice(0, 9);
+  });
+
+  // Bloquear espacios al principio en Indicaciones
+  notesInput.addEventListener("input", function () {
+    if (this.value.startsWith(" ")) {
+      this.value = this.value.replace(/^\s+/, "");
+    }
+  });
+
+  // Mostrar días disponibles según el plato elegido
+  function updateDishDaysHint() {
+    const opt = dishSelect.options[dishSelect.selectedIndex];
+    const daysAttr = opt ? opt.getAttribute("data-days") : "";
+    if (!daysAttr) {
+      hintEl.textContent = "";
+      return;
+    }
+    const names = daysAttr.split(",").map(d => dayLabels[Number(d)]).join(", ");
+    hintEl.textContent = "Disponible: " + names;
+  }
+  dishSelect.addEventListener("change", updateDishDaysHint);
+  updateDishDaysHint();
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.classList.remove("hidden");
+    errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  form.addEventListener("submit", function (e) {
+    errorBox.classList.add("hidden");
+
+    const nameVal = nameInput.value;
+    if (nameVal.startsWith(" ")) {
+      e.preventDefault();
+      return showError("El nombre no debe empezar con espacios en blanco.");
+    }
+    const words = nameVal.trim().split(/\s+/);
+    if (words.length < 2 || words.some(w => w.length < 2) || /(.)\1{3,}/i.test(nameVal)) {
+      e.preventDefault();
+      return showError("Ingresa tu nombre y apellido completos válidos (ej. Sofía Ramírez).");
+    }
+
+    if (!/^9\d{8}$/.test(phoneInput.value)) {
+      e.preventDefault();
+      return showError("El teléfono debe ser un celular peruano válido de 9 dígitos que empiece con 9.");
+    }
+
+    if (!/^[a-zA-Z0-9._%+-]{3,64}@gmail\.com$/i.test(emailInput.value.trim())) {
+      e.preventDefault();
+      return showError("Solo se aceptan correos electrónicos terminados en @gmail.com.");
+    }
+
+    if (!dishSelect.value) {
+      e.preventDefault();
+      return showError("Selecciona un plato de la carta.");
+    }
+
+    const portions = Number(portionsInput.value);
+    if (!Number.isInteger(portions) || portions < 1 || portions > 20) {
+      e.preventDefault();
+      return showError("La cantidad de porciones debe ser entre 1 y 20.");
+    }
+
+    if (!dateInput.value) {
+      e.preventDefault();
+      return showError("Selecciona la fecha y hora de entrega.");
+    }
+
+    const selectedDate = new Date(dateInput.value);
+    if (selectedDate < new Date()) {
+      e.preventDefault();
+      return showError("La fecha y hora de entrega no puede ser anterior al momento actual.");
+    }
+
+    const hour = selectedDate.getHours();
+    const minutes = selectedDate.getMinutes();
+    if (hour < 12 || hour > 22 || (hour === 22 && minutes > 0)) {
+      e.preventDefault();
+      return showError("El horario de atención para pedidos es de 12:00 p. m. a 10:00 p. m.");
+    }
+
+    const opt = dishSelect.options[dishSelect.selectedIndex];
+    const allowedDays = (opt.getAttribute("data-days") || "").split(",").map(Number);
+    const jsDay = selectedDate.getDay(); // 0=Dom ... 6=Sab
+    const isoDay = jsDay === 0 ? 7 : jsDay; // 1=Lun ... 7=Dom
+    if (!allowedDays.includes(isoDay)) {
+      const names = allowedDays.map(d => dayLabels[d]).join(", ");
+      e.preventDefault();
+      return showError("Este plato no se prepara ese día. Días disponibles: " + names + ".");
+    }
+
+    if (notesInput.value.startsWith(" ")) {
+      e.preventDefault();
+      return showError("Las indicaciones no pueden empezar con espacios en blanco.");
+    }
+    if (notesInput.value.trim().length < 10) {
+      e.preventDefault();
+      return showError("Las indicaciones deben tener al menos 10 caracteres.");
+    }
+  });
+});
+</script>
+{% endblock %}
